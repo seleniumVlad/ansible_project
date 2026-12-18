@@ -1,4 +1,149 @@
 Ansible Project
+-----------------
+
+Execute cmd:
+
+ansible-playbook  --inventory inventory/playbook/hosts 	vm-setup-playbook.yml
+
+1 ansible-playbook  2--inventory inventory/playbook/hosts 	3 vm-setup-playbook.yml
+
+
+
+1-ansible keyword
+
+2-specify which host you want to run Ansible on, which machine. Specify directory to Host
+
+3-actual playbook name
+
+--------
+
+Ansible Structure:
+ansible dir
+
+	inventory dir
+
+		playbook dir
+
+			hosts.txt				-inventory file, contain host
+
+roles dir							-whatever role created, must be defined in main.yml
+
+	python dir
+
+	handlers dir
+
+	vars dir
+
+	defaults dir
+
+	meta dir
+
+		tasks dir
+
+			main.yml					-contain list of tasks, instruction to execute, not really playbook
+
+vm-setup-playbook.yml	-top-level playbook file, contain Roles, host, users, connection. File that gets Executed
+
+https://www.youtube.com/watch?v=qsqpcvzLwf4&list=PL7iMyoQPMtAPZl58ovoOlxFxNPioSx838&index=3
+
+
+
+Sample of vm-setup-playbook.yml
+
+-  name: 	- name of playbook
+
+	host: 	-name of host/machine 
+
+	ansible_user:	user on the machine
+
+	connection: via ssh, or windows
+
+	roles:
+
+		- python
+
+
+
+roles dir - bundles tasks, variables, templates, files, and handlers for a specific purpose
+
+				-any roles (below) created, must be defined in main.yml
+
+	python dir - represent component you want to configure (ex: python tools/packages
+
+	handlers dir - Actions triggered only when a task reports a change. When change happens, handler restart server
+
+	defaults dir - Lowest-priority default variables for the role (easiest to override).
+
+	vars dir 		- Higher-priority role variables.
+
+	templates dir - jinja2.j2
+
+	files dir			- Static files copied directly to target hosts.
+
+
+
+tasks dir    - holds the task lists that define what actions this role performs
+
+				-can split large tasks into extra .yml files inside tasks/ 
+
+main.yml		-automatically looks for roles/python/tasks/main.yml and executes the tasks listed there.
+
+					-contain tasks/instructions: python, handlers, defaults, vars, files
+
+					-Cannot be executed without top-level playbook 'ansible-handlers-playbook.yml'
+
+What 'main.yml' contains: Only task entries (- name: ..., module, parameters, optional notify:). No hosts:, no become: play header (privilege escalation comes from the calling play or task-level become:).
+
+
+
+What 'ansible-handlers-playbook.yml' contains: Full play definitions (hosts:, become:, tasks:, and a handlers: block right in the same file).
+
+----------------
+
+handlers - https://www.youtube.com/watch?v=gaJd5lENYjA&list=PL7iMyoQPMtAPZl58ovoOlxFxNPioSx838&index=6
+
+
+
+--without 'handlers' this task would run every single time file executed
+
+--runs as part of Task, Only executed after all tasks finish
+
+--to Run handlers, precedent Task that is doing 'notify' must have keyword 'notify' and undergo change.
+
+https://www.youtube.com/watch?v=fiOAwScNJ6I
+
+
+
+-to Run handlers, precedent Task that is doing 'notify' must have keyword 'notify' and undergo change.
+
+-name: install apache - may live in main.yml 
+
+- name: install apache
+
+   apt:
+
+	name: apache2
+
+	state: present
+
+notify: Restart apache			-this links to handler in vm-setup-playbook.yml
+
+
+
+vm-setup-playbook.yml
+
+handlers:
+
+  - name: name of handler - Restart apache (must have same name from 'notify'
+
+	 service:
+
+		name: webserver
+
+		state: restarted
+
+ 		--executes this file, this handler but first it runs main.yml file then playbook
+
 
 
 
